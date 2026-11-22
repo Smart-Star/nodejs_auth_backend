@@ -1,5 +1,11 @@
+import {
+  User,
+  DBUserRow,
+  DBUserResetTokenRow,
+  DBUserWithPasswordRow,
+} from "../types/user.types";
+
 import { pool } from "../lib/db";
-import { DBUserRow, DBUserWithPasswordRow, User } from "../types/user.types";
 
 export const findUserByEmail = async (email: string): Promise<User | null> => {
   const result = await pool.query<DBUserRow>(
@@ -31,6 +37,49 @@ export const findUserByEmailWithPassword = async (
     `SELECT id, email, password_hash, role, created_at
     FROM users WHERE email = $1`,
     [email],
+  );
+
+  return result.rows[0] ?? null;
+};
+
+export const updateResetTokenByEmail = async (
+  email: string,
+  resetToken: string,
+  expiry: Date,
+): Promise<DBUserResetTokenRow | null> => {
+  const result = await pool.query<DBUserResetTokenRow>(
+    `UPDATE users
+    SET reset_token = $1, reset_token_expiry = $2, updated_at = NOW()
+    WHERE email = $3
+    RETURNING id, email, reset_token, reset_token_expiry, updated_at`,
+    [resetToken, expiry, email],
+  );
+
+  return result.rows[0] ?? null;
+};
+
+export const findUserByResetToken = async (
+  email: string,
+): Promise<DBUserResetTokenRow | null> => {
+  const result = await pool.query<DBUserResetTokenRow>(
+    `SELECT id, email, reset_token, reset_token_expiry, updated_at
+    FROM users WHERE email = $1`,
+    [email],
+  );
+
+  return result.rows[0] ?? null;
+};
+
+export const updateUserPasswordAndClearToken = async (
+  email: string,
+  passwordHash: string,
+): Promise<User | null> => {
+  const result = await pool.query<DBUserRow>(
+    `UPDATE users 
+    SET password_hash = $1, reset_token = NULL, reset_token_expiry = NULL, updated_at = NOW() 
+    WHERE email = $2 
+    RETURNING id, email, role, created_at`,
+    [passwordHash, email],
   );
 
   return result.rows[0] ?? null;

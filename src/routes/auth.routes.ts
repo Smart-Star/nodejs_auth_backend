@@ -1,13 +1,21 @@
-import { Router, Request, Response, NextFunction } from "express";
-import { authSchema } from "../validation/auth.schema";
 import {
+  forgotUserPassword,
   loginUser,
   loginWithGoogle,
   registerUser,
+  resetUserPassword,
   startGoogleLogin,
 } from "../services/auth.service";
-import { isAuthenticated } from "../middleware/auth.middleware";
+
+import {
+  authSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from "../validation/auth.schema";
+
 import { isAdmin } from "../middleware/admin.middleware";
+import { isAuthenticated } from "../middleware/auth.middleware";
+import { Router, Request, Response, NextFunction } from "express";
 
 export const authRouter = Router();
 
@@ -55,6 +63,56 @@ authRouter.post(
         success: true,
         data: { accessToken },
         message: "Logged in successfully.",
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+authRouter.post(
+  "/forgot-password",
+  async (req: Request, res: Response, next: NextFunction) => {
+    const parsed = forgotPasswordSchema.safeParse(req.body);
+    if (!parsed.success)
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0].message ?? "Email is required.",
+      });
+
+    try {
+      const { email } = parsed.data;
+      const rawPasswordResetToken = await forgotUserPassword(email);
+
+      res.status(200).json({
+        success: true,
+        message: "Password reset link generated successfully.",
+        data: { rawPasswordResetToken },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+authRouter.post(
+  "/reset-password",
+  async (req: Request, res: Response, next: NextFunction) => {
+    const parsed = resetPasswordSchema.safeParse(req.body);
+    if (!parsed.success)
+      return res.status(400).json({
+        success: false,
+        message:
+          parsed.error.issues[0].message ?? "Both passwords are required.",
+      });
+
+    try {
+      const { email, rawToken, newPassword } = parsed.data;
+      await resetUserPassword(email, rawToken, newPassword);
+
+      res.status(200).json({
+        success: true,
+        message: "Password reset successfully.",
       });
     } catch (error) {
       next(error);

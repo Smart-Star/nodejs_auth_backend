@@ -3,6 +3,8 @@ CREATE TABLE users (
   email VARCHAR(225) NOT NULL UNIQUE,
   password_hash TEXT,
   google_id VARCHAR(225) UNIQUE,
+  reset_token TEXT,
+  reset_token_expiry TIMESTAMP,
   role VARCHAR(20) NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN')),
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMP NOT NULL DEFAULT NOW()

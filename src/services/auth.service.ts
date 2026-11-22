@@ -4,14 +4,18 @@ import {
   findUserByEmail,
   findUserByEmailWithPassword,
   findUserByGoogleId,
+  findUserByResetToken,
   linkGoogleIdToUser,
+  updateResetTokenByEmail,
+  updateUserPasswordAndClearToken,
 } from "../repositories/user.repository";
 
 import bcrypt from "bcryptjs";
+import crypto from "node:crypto";
+import { User } from "../types/user.types";
 import { signAccessToken } from "../lib/jwt";
 import { BCRYPT_SALT_NUMBER } from "../utils/constants";
 import { getGoogleAuthUrl, getGoogleUserFromAuthCode } from "../lib/google";
-import { User } from "../types/user.types";
 
 export const registerUser = async (
   email: string,
@@ -48,6 +52,57 @@ export const loginUser = async (
   });
 
   return { accessToken };
+};
+
+export const forgotUserPassword = async (email: string): Promise<string> => {
+  const normalizeEmail = email.toLowerCase().trim();
+
+  //  check if user already exists
+  const existingUser = await findUserByEmail(normalizeEmail);
+  if (!existingUser) throw new Error("User with this email does not exist.");
+
+  // create token with node js crypto
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const expiry = new Date(Date.now() + 15 * 60 * 1000); // expires after 15 mins
+  const hashedToken = crypto
+    .createHash("sha256")
+    .update(rawToken)
+    .digest("hex");
+
+  await updateResetTokenByEmail(normalizeEmail, hashedToken, expiry);
+
+  return rawToken;
+};
+
+export const resetUserPassword = async (
+  email: string,
+  rawToken: string,
+  newPassword: string,
+): Promise<void> => {
+  const normalizeEmail = email.toLowerCase().trim();
+
+  // fetch user token data from db
+  const user = await findUserByResetToken(normalizeEmail);
+  if (!user || !user.reset_token || !user.reset_token_expiry)
+    throw new Error("Invalid or expired password reset token.");
+
+  // hash incoming raw token to match database record
+  const hashedToken = crypto
+    .createHash("sha256")
+    .update(rawToken)
+    .digest("hex");
+
+  // verify token match
+  if (user.reset_token !== hashedToken)
+    throw new Error("Invalid or expired password reset token.");
+
+  // verify expiration date
+  if (new Date() > new Date(user.reset_token_expiry))
+    throw new Error("Password reset token has expired.");
+
+  // hash new password
+  const passwordHash = await bcrypt.hash(newPassword, BCRYPT_SALT_NUMBER);
+  await updateUserPasswordAndClearToken(normalizeEmail, passwordHash);
 };
 
 // google auth

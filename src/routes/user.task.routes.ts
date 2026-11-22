@@ -90,7 +90,7 @@ userTaskRouter.patch(
 
       res.status(200).json({
         success: true,
-        message: "Updated task successfully.",
+        message: "Task updated successfully.",
         data: { task },
       });
     } catch (error) {

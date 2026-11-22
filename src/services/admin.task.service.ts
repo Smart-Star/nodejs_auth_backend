@@ -19,7 +19,7 @@ export const getAdminTasks = async (
   const status = query.status?.trim() || undefined;
 
   if (status && !TASK_STATUS.includes(status as TaskStatus))
-    throw new Error("Status must either be open, inprogress or resolved");
+    throw new Error("Status must either be open, in progress or resolved");
 
   const tasks = await getAllTasks({ search, status });
   if (!tasks) throw new Error("Tasks not found.");
@@ -34,7 +34,7 @@ export const updateAdminTaskStatus = async (
   status: unknown,
 ): Promise<Task> => {
   if (typeof status !== "string" || !TASK_STATUS.includes(status as TaskStatus))
-    throw new Error("Status must either be open, inprogress or resolved");
+    throw new Error("Status must either be open, in progress or resolved");
 
   const task = await updateTaskStatus(taskId, status);
   if (!task) throw new Error("Tasks not found.");
