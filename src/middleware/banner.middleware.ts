@@ -14,4 +14,4 @@ export const uploadBannerImage = multer({
   },
 });
 
-export const uploadSingleBannerImage = uploadBannerImage.single("bannerImage");
+export const uploadSingleBannerImage = uploadBannerImage.single("banner-image");

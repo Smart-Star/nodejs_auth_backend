@@ -14,6 +14,5 @@ export const uploadProfilePictureImage = multer({
   },
 });
 
-export const uploadSingleProfilePictureImage = uploadProfilePictureImage.single(
-  "profilePictureImage",
-);
+export const uploadSingleProfilePictureImage =
+  uploadProfilePictureImage.single("profile-picture");
