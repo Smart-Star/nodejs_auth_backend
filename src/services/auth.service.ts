@@ -1,20 +1,22 @@
 import {
-  createGoogleUser,
   createUser,
+  getProfileData,
   findUserByEmail,
-  findUserByEmailWithPassword,
+  createGoogleUser,
+  updateProfileData,
+  linkGoogleIdToUser,
   findUserByGoogleId,
   findUserByResetToken,
-  linkGoogleIdToUser,
   updateResetTokenByEmail,
+  findUserByEmailWithPassword,
   updateUserPasswordAndClearToken,
 } from "../repositories/user.repository";
 
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
-import { User } from "../types/user.types";
 import { signAccessToken } from "../lib/jwt";
 import { BCRYPT_SALT_NUMBER } from "../utils/constants";
+import { DBUserProfileRow, User, UserProfile } from "../types/user.types";
 import { getGoogleAuthUrl, getGoogleUserFromAuthCode } from "../lib/google";
 
 export const registerUser = async (

@@ -1,10 +1,12 @@
+import { Router, Request, Response, NextFunction } from "express";
+
 import {
-  forgotUserPassword,
   loginUser,
-  loginWithGoogle,
   registerUser,
-  resetUserPassword,
+  loginWithGoogle,
   startGoogleLogin,
+  resetUserPassword,
+  forgotUserPassword,
 } from "../services/auth.service";
 
 import {
@@ -12,10 +14,6 @@ import {
   forgotPasswordSchema,
   resetPasswordSchema,
 } from "../validation/auth.schema";
-
-import { isAdmin } from "../middleware/admin.middleware";
-import { isAuthenticated } from "../middleware/auth.middleware";
-import { Router, Request, Response, NextFunction } from "express";
 
 export const authRouter = Router();
 
@@ -140,18 +138,5 @@ authRouter.get(
     } catch (error) {
       next(error);
     }
-  },
-);
-
-// get current user information
-authRouter.get(
-  "/me",
-  isAuthenticated,
-  isAdmin,
-  (req: Request, res: Response) => {
-    res.status(200).json({
-      success: true,
-      data: { user: req.user },
-    });
   },
 );

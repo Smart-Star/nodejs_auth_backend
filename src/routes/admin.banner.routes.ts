@@ -1,8 +1,8 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { isAuthenticated } from "../middleware/auth.middleware";
+import { bannerSchema } from "../validation/banner.schema";
 import { isAdmin } from "../middleware/admin.middleware";
 import { uploadSingleBannerImage } from "../middleware/banner.middleware";
-import { bannerSchema } from "../validation/banner.schema";
 
 import {
   createAdminBanner,

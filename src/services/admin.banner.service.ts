@@ -21,9 +21,7 @@ export const createAdminBanner = async (
 
   const { secureUrl, publicId } = await uploadBannerImageToCloudinary(
     file.buffer,
-    {
-      folder: "nodejs-capstone-project",
-    },
+    { folder: "nodejs-capstone-project" },
   );
 
   if (!secureUrl || !publicId)

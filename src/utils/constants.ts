@@ -6,7 +6,8 @@ export const MAX_TASK_TITLE_LENGTH = 150;
 
 export const TASK_STATUS = ["OPEN", "IN_PROGRESS", "RESOLVED"] as const;
 
-export const MAX_IMAGE_FILE_SIZE = 10 * 1024 * 1024; //10mb
+export const MAX_BANNER_IMAGE_FILE_SIZE = 10 * 1024 * 1024; //10mb
+export const MAX_PROFILE_PICTURE_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
 // caching
 export const ADMIN_BANNERS_CACHE_KEY = "admin:banners";

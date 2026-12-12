@@ -1,8 +1,12 @@
 import {
   User,
   DBUserRow,
+  UserProfile,
+  DBUserProfileRow,
   DBUserResetTokenRow,
+  DBProfilePictureRow,
   DBUserWithPasswordRow,
+  DBUserProfileWithAvatarRow,
 } from "../types/user.types";
 
 import { pool } from "../lib/db";
@@ -124,4 +128,83 @@ export const createGoogleUser = async (
   );
 
   return result.rows[0];
+};
+
+export const updateProfileData = async (
+  profileData: UserProfile,
+  userId: string,
+): Promise<DBUserProfileRow | undefined> => {
+  const {
+    firstName,
+    lastName,
+    phone,
+    jobTitle,
+    about,
+    gender,
+    country,
+    cityState,
+  } = profileData;
+
+  const toNullable = (value?: string): string | null =>
+    value === undefined || value === "" ? null : value;
+
+  const result = await pool.query<DBUserProfileRow>(
+    `UPDATE users
+    SET
+      first_name = COALESCE($1, first_name),
+      last_name  = COALESCE($2, last_name),
+      phone      = COALESCE($3, phone),
+      job_title  = COALESCE($4, job_title),
+      about      = COALESCE($5, about),
+      gender     = COALESCE($6, gender),
+      country    = COALESCE($7, country),
+      city_state = COALESCE($8, city_state),
+      updated_at = NOW()
+    WHERE id = $9
+    RETURNING email, first_name, last_name, phone, job_title, about, gender, country, city_state, created_at, updated_at`,
+    [
+      toNullable(firstName),
+      toNullable(lastName),
+      toNullable(phone),
+      toNullable(jobTitle),
+      toNullable(about),
+      toNullable(gender),
+      toNullable(country),
+      toNullable(cityState),
+      userId,
+    ],
+  );
+
+  return result.rows[0];
+};
+
+export const getProfileData = async (
+  userId: string,
+): Promise<DBUserProfileWithAvatarRow | null> => {
+  const result = await pool.query<DBUserProfileWithAvatarRow>(
+    `SELECT email, first_name, last_name, phone, job_title, about, gender, country, city_state, avatar_url, created_at, updated_at
+    FROM users WHERE id = $1`,
+    [userId],
+  );
+
+  return result.rows[0] ?? null;
+};
+
+export const updateProfilePicture = async (
+  userId: string,
+  imageUrl: string,
+  cloudinaryPublicId: string,
+): Promise<string | null> => {
+  const result = await pool.query<DBProfilePictureRow>(
+    `UPDATE users
+    SET 
+      avatar_url = $1, 
+      avatar_url_cloudinary_public_id = $2, 
+      updated_at = NOW()
+    WHERE id = $3
+    RETURNING avatar_url`,
+    [imageUrl, cloudinaryPublicId, userId],
+  );
+
+  return result.rows[0]?.avatar_url ?? null;
 };
