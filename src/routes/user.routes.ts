@@ -1,11 +1,12 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { isAuthenticated } from "../middleware/auth.middleware";
+import { uploadSingleProfilePictureImage } from "../middleware/profile-picture.middleware";
+
 import {
   getUserProfile,
   updateUserProfile,
   updateUserProfilePicture,
 } from "../services/user.service";
-import { uploadSingleProfilePictureImage } from "../middleware/profile-picture.middleware";
 
 import {
   profilePictureSchema,

@@ -5,7 +5,11 @@ import {
   updateProfilePicture,
 } from "../repositories/user.repository";
 
-import { DBUserProfileRow, UserProfile } from "../types/user.types";
+import {
+  UserProfile,
+  DBUserProfileRow,
+  DBUserProfileWithAvatarRow,
+} from "../types/user.types";
 
 export const updateUserProfile = async (
   profileData: UserProfile,
@@ -19,7 +23,7 @@ export const updateUserProfile = async (
 
 export const getUserProfile = async (
   userId: string,
-): Promise<DBUserProfileRow> => {
+): Promise<DBUserProfileWithAvatarRow> => {
   const profileData = await getProfileData(userId);
   if (!profileData) throw new Error("User not found.");
 
