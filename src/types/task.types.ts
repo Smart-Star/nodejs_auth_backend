@@ -11,6 +11,13 @@ export type Task = {
 
 export type DBTaskRow = Task;
 
+export type AdminTask = Task & {
+  creator_email: string;
+  creator_avatar_url: string | null;
+};
+
+export type DBAdminTaskRow = AdminTask;
+
 export type AdminTaskListQuery = {
   search?: string;
   status: string;
@@ -22,7 +29,7 @@ export type AdminTaskListFilters = {
 };
 
 export type AdminTaskListResponse = {
-  tasks: Task[];
+  tasks: AdminTask[];
 };
 
 export type TaskStatus = (typeof TASK_STATUS)[number];

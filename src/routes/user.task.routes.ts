@@ -16,6 +16,13 @@ userTaskRouter.use(isAuthenticated); // protects all routes with isAuthenticated
 userTaskRouter.post(
   "/",
   async (req: Request, res: Response, next: NextFunction) => {
+    if (req.user?.role === "ADMIN") {
+      return res.status(403).json({
+        success: false,
+        message: "Admins cannot create tasks.",
+      });
+    }
+
     const parsed = taskSchema.safeParse(req.body);
     if (!parsed.success)
       return res.status(400).json({

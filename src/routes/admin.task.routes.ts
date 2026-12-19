@@ -22,7 +22,7 @@ adminTaskRouter.get(
       res.status(200).json({
         success: true,
         message: "Tasks fetched successfully.",
-        data: { tasks },
+        data: tasks,
       });
     } catch (error) {
       next(error);
@@ -48,7 +48,7 @@ adminTaskRouter.patch(
 
       res.status(200).json({
         success: true,
-        message: "Fetched task successfully.",
+        message: "Status updated successfully.",
         data: { task },
       });
     } catch (error) {
